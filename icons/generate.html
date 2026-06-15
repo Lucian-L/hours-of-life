@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Generate Hours of Life icons</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; background: #f0f4ff; }
+  h2   { margin-bottom: 16px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 24px; }
+  canvas { border-radius: 20%; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  button { display: block; margin-top: 8px; padding: 6px 14px; border: none;
+           background: #4f7df0; color: white; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #3a60cc; }
+  label  { font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+<h2>Hours of Life — icon generator</h2>
+<p>Click each button to download the PNG. Place the files in the <code>icons/</code> folder.</p>
+<div class="row" id="row"></div>
+<script>
+const SIZES = [16, 48, 128];
+
+function drawIcon(canvas) {
+  const S   = canvas.width;
+  const ctx = canvas.getContext('2d');
+  const r   = S * 0.19; // corner radius
+
+  // Background gradient
+  const g = ctx.createLinearGradient(0, 0, S, S);
+  g.addColorStop(0,   '#4f7df0');
+  g.addColorStop(1,   '#7c5af5');
+
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(S - r, 0);
+  ctx.quadraticCurveTo(S, 0, S, r);
+  ctx.lineTo(S, S - r);
+  ctx.quadraticCurveTo(S, S, S - r, S);
+  ctx.lineTo(r, S);
+  ctx.quadraticCurveTo(0, S, 0, S - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // Measurements (all relative to S)
+  const bx  = S * 0.22;   // bar x start
+  const bw  = S * 0.56;   // bar width
+  const bh  = S * 0.07;   // bar height
+  const ty  = S * 0.13;   // top bar y
+  const by  = S * 0.80;   // bottom bar y
+  const gty = ty + bh;    // glass top y
+  const gby = by;         // glass bottom y
+  const cx  = S * 0.50;   // centre x
+  const nw  = S * 0.06;   // neck half-width
+
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+
+  // Top bar
+  const barR = bh / 2;
+  roundRect(ctx, bx, ty, bw, bh, barR);
+  ctx.fill();
+
+  // Bottom bar
+  roundRect(ctx, bx, by, bw, bh, barR);
+  ctx.fill();
+
+  // Upper glass — filled white (sand)
+  ctx.beginPath();
+  ctx.moveTo(bx + 2,      gty);
+  ctx.lineTo(bx + bw - 2, gty);
+  ctx.lineTo(cx + nw,     gby - bh - S * 0.04);
+  ctx.lineTo(cx - nw,     gby - bh - S * 0.04);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,0.90)';
+  ctx.fill();
+
+  // Lower glass — faint outline + accumulated sand
+  const lgt = gby - bh - S * 0.03; // lower glass top
+  ctx.beginPath();
+  ctx.moveTo(cx - nw,     lgt);
+  ctx.lineTo(cx + nw,     lgt);
+  ctx.lineTo(bx + bw - 2, gby);
+  ctx.lineTo(bx + 2,      gby);
+  ctx.closePath();
+  ctx.fillStyle   = 'rgba(255,255,255,0.14)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth   = Math.max(1, S * 0.014);
+  ctx.fill();
+  ctx.stroke();
+
+  // Sand pile at bottom of lower glass
+  ctx.beginPath();
+  const sandY = gby - S * 0.03;
+  ctx.ellipse(cx, sandY, S * 0.22, S * 0.05, 0, 0, Math.PI * 2);
+  const sg = ctx.createLinearGradient(cx, sandY - S * 0.05, cx, sandY + S * 0.05);
+  sg.addColorStop(0, 'rgba(253,230,138,0.9)');
+  sg.addColorStop(1, 'rgba(245,158,11,0.85)');
+  ctx.fillStyle = sg;
+  ctx.fill();
+
+  // Neck dot
+  ctx.beginPath();
+  ctx.ellipse(cx, gby - bh - S * 0.04, S * 0.025, S * 0.018, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fill();
+
+  // Falling sand trickle
+  if (S >= 48) {
+    ctx.beginPath();
+    ctx.moveTo(cx, lgt - S * 0.01);
+    ctx.lineTo(cx, lgt + S * 0.12);
+    const tg = ctx.createLinearGradient(0, lgt, 0, lgt + S * 0.12);
+    tg.addColorStop(0, 'rgba(253,230,138,0.8)');
+    tg.addColorStop(1, 'rgba(245,158,11,0.4)');
+    ctx.strokeStyle = tg;
+    ctx.lineWidth   = Math.max(1.5, S * 0.018);
+    ctx.lineCap     = 'round';
+    ctx.stroke();
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+const row = document.getElementById('row');
+for (const size of SIZES) {
+  const wrap = document.createElement('div');
+
+  const lbl = document.createElement('label');
+  lbl.textContent = `${size}×${size}`;
+
+  const canvas = document.createElement('canvas');
+  canvas.width  = size;
+  canvas.height = size;
+  canvas.style.width  = Math.max(size, 64) + 'px';
+  canvas.style.height = Math.max(size, 64) + 'px';
+  drawIcon(canvas);
+
+  const btn = document.createElement('button');
+  btn.textContent = `Download icon${size}.png`;
+  btn.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = `icon${size}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  wrap.appendChild(lbl);
+  wrap.appendChild(canvas);
+  wrap.appendChild(btn);
+  row.appendChild(wrap);
+}
+</script>
+</body>
+</html>
