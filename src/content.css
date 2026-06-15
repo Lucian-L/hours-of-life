@@ -1,0 +1,132 @@
+/* ─── Hours of Life — badge & tooltip ───────────────────────────────────────
+   Designed to sit cleanly on both light and dark pages via backdrop-filter
+   and adaptive colour values. Inline-flex so it never causes reflow.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.hol-badge {
+  /* Layout */
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  vertical-align: middle;
+  white-space: nowrap;
+  margin-left: 5px;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  box-sizing: border-box;
+
+  /* Typography */
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace !important;
+  font-size: 0.76em !important;
+  font-weight: 500 !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.01em !important;
+  text-decoration: none !important;
+
+  /* Frosted glass — light mode */
+  background: rgba(230, 240, 255, 0.22) !important;
+  border: 1px solid rgba(100, 140, 220, 0.28) !important;
+  color: #3a5fa0 !important;
+  backdrop-filter: blur(10px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+  box-shadow: 0 1px 4px rgba(50, 80, 180, 0.08), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+
+  cursor: default;
+  user-select: none;
+
+  /* Entrance animation */
+  animation: hol-rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left center;
+}
+
+/* Dark-mode adaptation */
+@media (prefers-color-scheme: dark) {
+  .hol-badge {
+    background: rgba(30, 50, 100, 0.35) !important;
+    border: 1px solid rgba(120, 160, 255, 0.22) !important;
+    color: #8ab4f8 !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.08) !important;
+  }
+}
+
+/* Fade + slight rise */
+@keyframes hol-rise {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ─── Tooltip ───────────────────────────────────────────────────────────────
+   Hidden by default; appears on badge hover using absolute positioning so it
+   never causes reflow on the surrounding content.
+   ─────────────────────────────────────────────────────────────────────────── */
+.hol-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  white-space: nowrap;
+  color: #1a2f5a !important;
+
+  /* Frosted glass tooltip */
+  background: rgba(240, 246, 255, 0.94) !important;
+  border: 1px solid rgba(100, 140, 220, 0.3) !important;
+  backdrop-filter: blur(16px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+  border-radius: 8px;
+  padding: 5px 10px;
+  box-shadow: 0 4px 16px rgba(30, 60, 160, 0.12), 0 1px 3px rgba(0,0,0,0.08) !important;
+
+  /* Arrow */
+  pointer-events: none;
+}
+
+.hol-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(100, 140, 220, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .hol-tooltip {
+    background: rgba(15, 25, 55, 0.93) !important;
+    border-color: rgba(100, 150, 255, 0.25) !important;
+    color: #c8d8f8 !important;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;
+  }
+  .hol-tooltip::after {
+    border-top-color: rgba(100, 150, 255, 0.25);
+  }
+}
+
+.hol-badge:hover .hol-tooltip {
+  display: block;
+}
+
+/* Ensure badge never breaks inherited text transforms or decorations */
+.hol-badge * {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hours of Life</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <header class="popup-header">
+    <div class="header-left">
+      <img src="../icons/icon.svg" alt="" class="header-icon" width="28" height="28">
+      <div class="header-text">
+        <h1>Hours of Life</h1>
+        <p>Prices as time spent earning</p>
+      </div>
+    </div>
+    <label class="toggle" title="Enable / disable">
+      <input type="checkbox" id="enabled" checked>
+      <span class="toggle-track">
+        <span class="toggle-thumb"></span>
+      </span>
+    </label>
+  </header>
+
+  <main>
+
+    <!-- Region + wage card -->
+    <section class="card">
+      <div class="card-title">Your profile</div>
+
+      <div class="field-row">
+        <span class="field-label">Region</span>
+        <div class="seg" id="regionSeg" role="group" aria-label="Region">
+          <button class="seg-btn active" data-region="AU">🇦🇺&thinsp;AU</button>
+          <button class="seg-btn" data-region="CN">🇨🇳&thinsp;CN</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="wage">Hourly wage after tax</label>
+        <div class="input-wrap">
+          <span class="currency-sym" id="wageSym">A$</span>
+          <input type="number" id="wage" min="1" max="99999" step="1" value="25" aria-label="Hourly wage">
+          <span class="per-hr">/hr</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unit picker card -->
+    <section class="card">
+      <div class="card-title">Display unit</div>
+
+      <div class="unit-grid" id="unitGrid">
+        <!-- Populated by popup.js -->
+      </div>
+
+      <!-- Custom unit fields, shown only when "custom" is selected -->
+      <div class="custom-fields" id="customFields">
+        <div class="custom-row">
+          <div class="field-row compact">
+            <label class="field-label" for="customEmoji">Emoji</label>
+            <input type="text" id="customEmoji" maxlength="3" placeholder="🛍️" class="emoji-input">
+          </div>
+          <div class="field-row compact">
+            <label class="field-label" for="customLabel">Label</label>
+            <input type="text" id="customLabel" maxlength="20" placeholder="coffee">
+          </div>
+        </div>
+        <div class="field-row compact">
+          <label class="field-label" for="customPrice">Price each</label>
+          <div class="input-wrap">
+            <span class="currency-sym" id="customSym">A$</span>
+            <input type="number" id="customPrice" min="0.01" step="0.01" value="10">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live sample -->
+    <section class="sample-card">
+      <div class="sample-label">Preview</div>
+      <div class="sample-body">
+        <span class="sample-price" id="samplePrice">$1,299</span>
+        <span class="hol-badge-preview" id="sampleBadge">≈ 52h of life</span>
+      </div>
+      <div class="sample-tooltip" id="sampleTooltip"></div>
+    </section>
+
+  </main>
+
+  <footer class="popup-footer">
+    <span class="save-status" id="saveStatus"></span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
